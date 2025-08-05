@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan BK: Meraih Masa Depan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Stone, Teal) -->
+    <!-- Application Structure Plan: A multi-page SPA (initial auth page, then main content) with five thematic sections (Kenali Diri, Rancang Masa Depan, Kembangkan Potensi, Jadi Pribadi Tangguh, Jurnal Pribadi/Catatan Tak Bertuan). The structure adapts based on user authentication: an initial login/register screen, then a main dashboard with tabs. "Jurnal Pribadi" is for the counselor, and "Catatan Tak Bertuan" is a private journal for each registered student. Interactions include user authentication, revealing information progressively through clickable cards and charts, and CRUD operations for personal notes. -->
+    <!-- Visualization & Content Choices: Syllabus content is organized into five interactive tabs. Key concepts are presented as cards (HTML/JS). Career paths are shown with a bar chart (Chart.js) to visualize multiple routes to success. Bullying's impact is visualized with a donut chart (Chart.js) to clarify its different forms of harm. The "Jurnal Pribadi" and "Catatan Tak Bertuan" sections use basic HTML forms and lists for private journaling, powered by Firestore for secure data persistence tied to user IDs. LLM integration enhances specific sections (profession ideas, bullying response, strength finding, educational path planning, and now expressing feelings). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            border-bottom-color: #0d9488; /* teal-600 */
+            color: #0d9488;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        /* Auth section is removed, so no need for its display properties */
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <div class="container mx-auto px-4 py-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-teal-700">Panduan Bimbingan Konseling</h1>
+            <p class="mt-2 text-lg text-stone-600">Membantumu Mengenal Diri, Mengembangkan Potensi, dan Meraih Masa Depan</p>
+        </header>
+
+        <!-- Main Application Content - Always visible now -->
+        <div id="app-content">
+            <div class="flex justify-between items-center mb-4">
+                <p class="text-stone-600">Selamat datang, <span id="user-email" class="font-semibold text-teal-700"></span>!</p>
+                <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded transition duration-300 hidden">
+                    Keluar
+                </button>
+            </div>
+
+            <nav class="flex justify-center border-b border-stone-200 mb-8">
+                <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-stone-500">
+                    <li class="mr-2">
+                        <a href="#" id="nav-1" class="nav-link inline-block p-4 rounded-t-lg active">
+                            <span class="text-xl mr-2">💡</span> Kenali Diri
+                        </a>
+                    </li>
+                    <li class="mr-2">
+                        <a href="#" id="nav-2" class="nav-link inline-block p-4 rounded-t-lg">
+                            <span class="text-xl mr-2">🚀</span> Rancang Masa Depan
+                        </a>
+                    </li>
+                    <li class="mr-2">
+                        <a href="#" id="nav-3" class="nav-link inline-block p-4 rounded-t-lg">
+                            <span class="text-xl mr-2">✨</span> Kembangkan Potensi
+                        </a>
+                    </li>
+                    <li class="mr-2">
+                        <a href="#" id="nav-4" class="nav-link inline-block p-4 rounded-t-lg">
+                            <span class="text-xl mr-2">🛡️</span> Jadi Pribadi Tangguh
+                        </a>
+                    </li>
+                    <li class="mr-2" id="nav-jurnal-pribadi-li">
+                        <a href="#" id="nav-5" class="nav-link inline-block p-4 rounded-t-lg">
+                            <span class="text-xl mr-2">📓</span> Jurnal Pribadi
+                        </a>
+                    </li>
+                    <li id="nav-catatan-tak-bertuan-li">
+                        <a href="#" id="nav-6" class="nav-link inline-block p-4 rounded-t-lg">
+                            <span class="text-xl mr-2">📝</span> Catatan Tak Bertuan
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main>
+                <section id="content-1" class="content-section active">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Sesi 1: Aku dan Keluargaku, Memahami Diri Sendiri</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">Bagian ini akan membantumu memahami bahwa setiap keluarga itu unik dan berharga. Kamu akan menemukan kekuatan luar biasa dalam dirimu dan melihat bagaimana budaya bisa menjadi sumber dukungan.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-teal-600 mb-2">Keluarga Itu Beragam</h3>
+                            <p class="text-stone-600">Tidak ada keluarga yang sempurna. Ada yang tinggal bersama orang tua, kakek-nenek, atau paman-bibi. Setiap bentuk keluarga punya kekuatan dan keunikannya sendiri. Yang terpenting adalah rasa saling mendukung.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-teal-600 mb-2">Kekuatan Diriku</h3>
+                            <p class="text-stone-600">Tantangan hidup seringkali membuat kita lebih kuat. Mungkin kamu jadi lebih mandiri, tangguh, atau punya rasa peduli yang tinggi. Kenali dan banggalah pada kekuatan karakter yang kamu miliki.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-teal-600 mb-2">Budaya Sebagai Penopang</h3>
+                            <p class="text-stone-600">Dalam budaya Minangkabau, 'Rumah Gadang' adalah simbol kebersamaan. Ini mengingatkan kita bahwa kita tidak pernah sendiri dan selalu punya tempat untuk kembali dan mendapat dukungan.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Temukan Kekuatanmu</h3>
+                        <p class="text-stone-600 mb-4">Ceritakan tantangan atau kesulitan yang kamu alami, dan Gemini akan membantumu melihat sisi positif atau kekuatan yang terbentuk darinya.</p>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="challengeInput" rows="4" placeholder="Contoh: Saya sering merasa sendirian karena orang tua saya bekerja di luar kota..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="findStrengthBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Temukan Kekuatanku ✨
+                            </button>
+                        </div>
+                        <div id="strengthOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Analisis kekuatan akan muncul di sini.</p>
+                        </div>
+                        <div id="strengthLoading" class="hidden text-center text-teal-600 mt-2">Menganalisis kekuatan...</div>
+                    </div>
+                </section>
+
+                <section id="content-2" class="content-section">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Sesi 2: Mimpiku Tidak Terbatas, Merancang Masa Depan</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">Jangan biarkan pikiran "tidak mungkin" membatasi mimpimu. Di sini, kita akan membuka wawasan tentang berbagai profesi dan jalan untuk meraihnya, bahkan dengan keterbatasan.</p>
+                    </div>
+                    <div class="grid lg:grid-cols-2 gap-8 items-center mb-8">
+                        <div>
+                            <h3 class="font-bold text-xl text-center text-teal-600 mb-4">Jelajahi Dunia Profesi</h3>
+                            <div class="grid grid-cols-2 gap-4 text-center">
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">🎨 Desainer Grafis</div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">💻 Content Creator</div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">🔧 Teknisi Handal</div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">🧑‍🍳 Pengusaha Kuliner</div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">🤝 Pekerja Sosial</div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">🌱 Ahli Pertanian</div>
+                            </div>
+                            <p class="text-center mt-4 text-sm text-stone-500">Dan masih banyak lagi profesi keren lainnya!</p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl text-center text-teal-600 mb-4">Banyak Jalan Menuju Sukses</h3>
+                            <div class="chart-container">
+                                <canvas id="careerPathChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Ide Profesi Baru</h3>
+                        <p class="text-stone-600 mb-4">Masukkan minat atau hobi yang kamu suka, dan Gemini akan memberikan ide profesi menarik untukmu!</p>
+                        <div class="flex flex-col md:flex-row gap-4 mb-4">
+                            <input type="text" id="interestInput" placeholder="Contoh: suka menggambar, suka hewan" class="flex-grow p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <button id="generateProfessionBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Cari Ide Profesi ✨
+                            </button>
+                        </div>
+                        <div id="professionOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Hasil ide profesi akan muncul di sini.</p>
+                        </div>
+                        <div id="professionLoading" class="hidden text-center text-teal-600 mt-2">Memuat ide profesi...</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Jalur Pendidikan Impian</h3>
+                        <p class="text-stone-600 mb-4">Masukkan profesi atau minat yang kamu inginkan, dan Gemini akan menyarankan jalur pendidikan yang sesuai, termasuk opsi biaya rendah atau beasiswa.</p>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="educationPathInput" rows="4" placeholder="Contoh: Saya ingin jadi dokter, saya suka komputer..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="generateEducationPathBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Cari Jalur Pendidikan ✨
+                            </button>
+                        </div>
+                        <div id="educationPathOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Saran jalur pendidikan akan muncul di sini.</p>
+                        </div>
+                        <div id="educationPathLoading" class="hidden text-center text-teal-600 mt-2">Memuat saran jalur pendidikan...</div>
+                    </div>
+                </section>
+
+                <section id="content-3" class="content-section">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Sesi 3: Kembangkan Potensimu, Siap Mengukir Prestasi</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">Setiap orang punya bakat tersembunyi. Mari kita temukan bakatmu, asah, dan tunjukkan pada dunia. Prestasi bukan hanya tentang menang, tapi tentang proses bertumbuh.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mb-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-3">Bagaimana Cara Mengembangkan Potensi?</h3>
+                        <ul class="space-y-3 text-stone-600">
+                            <li class="flex items-start"><span class="text-teal-500 mr-3">✅</span> <strong>Identifikasi Minat:</strong> Apa yang kamu suka lakukan? Apa yang membuatmu lupa waktu? Itulah awal dari bakatmu.</li>
+                            <li class="flex items-start"><span class="text-teal-500 mr-3">✅</span> <strong>Ikut Lomba & Kompetisi:</strong> Jangan takut mencoba! Lomba adalah ajang belajar, menambah pengalaman, dan membangun kepercayaan diri.</li>
+                            <li class="flex items-start"><span class="text-teal-500 mr-3">✅</span> <strong>Bergabung dengan Komunitas:</strong> Cari teman dengan minat yang sama. Kalian bisa saling belajar dan memberi semangat.</li>
+                            <li class="flex items-start"><span class="text-teal-500 mr-3">✅</span> <strong>Terus Berlatih:</strong> Bakat perlu diasah. Latihan yang konsisten akan membuatmu semakin mahir dan percaya diri.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Rencanakan Pengembangan Potensi</h3>
+                        <p class="text-stone-600 mb-4">Masukkan bakat atau minat yang ingin kamu kembangkan, dan Gemini akan memberikan saran langkah-langkah praktis atau sumber daya yang bisa kamu gunakan.</p>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="talentInput" rows="4" placeholder="Contoh: Saya suka menulis cerita, saya ingin belajar bermain gitar..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="planTalentBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Rencanakan Potensiku ✨
+                            </button>
+                        </div>
+                        <div id="talentOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Saran pengembangan potensi akan muncul di sini.</p>
+                        </div>
+                        <div id="talentLoading" class="hidden text-center text-teal-600 mt-2">Memuat saran pengembangan...</div>
+                    </div>
+                </section>
+
+                <section id="content-4" class="content-section">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Sesi 4: Jadi Pribadi Tangguh & Anti-Perundungan</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">Menjadi pribadi yang baik berarti bisa mengelola emosi, berkomunikasi dengan sehat, dan berani membela kebenaran. Mari ciptakan lingkungan sekolah yang aman dan nyaman untuk semua.</p>
+                    </div>
+                    <div class="grid lg:grid-cols-2 gap-8 items-center mb-8">
+                        <div>
+                            <h3 class="font-bold text-xl text-center text-teal-600 mb-4">Keterampilan Hidup Penting</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                                    <h4 class="font-bold text-teal-600">Komunikasi Efektif</h4>
+                                    <p class="text-sm text-stone-600">Belajar mendengar dan menyampaikan pendapat dengan sopan.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                                    <h4 class="font-bold text-teal-600">Resolusi Konflik</h4>
+                                    <p class="text-sm text-stone-600">Menyelesaikan masalah tanpa kekerasan atau saling menyakiti.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                                    <h4 class="font-bold text-teal-600">Mengelola Emosi</h4>
+                                    <p class="text-sm text-stone-600">Mengenali perasaan marah atau sedih dan menyalurkannya dengan cara positif.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl text-center text-teal-600 mb-4">Dampak Negatif Perundungan</h3>
+                            <div class="chart-container">
+                                <canvas id="bullyingImpactChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Simulasi Respon Bullying</h3>
+                        <p class="text-stone-600 mb-4">Ceritakan skenario perundungan yang kamu alami atau saksikan, dan Gemini akan memberimu saran bagaimana meresponsnya.</p>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="bullyingScenarioInput" rows="4" placeholder="Contoh: Temanku diejek karena pakai kacamata lama..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="generateBullyingResponseBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Dapatkan Saran Respon ✨
+                            </button>
+                        </div>
+                        <div id="bullyingResponseOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Saran respon akan muncul di sini.</p>
+                        </div>
+                        <div id="bullyingLoading" class="hidden text-center text-teal-600 mt-2">Memuat saran respon...</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mt-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">✨ Latih Ungkap Perasaan</h3>
+                        <p class="text-stone-600 mb-4">Ceritakan situasi dan perasaan yang kamu alami (misalnya: sedih, marah, frustrasi), dan Gemini akan membantumu merumuskan cara mengungkapkannya secara konstruktif.</p>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="expressFeelingsInput" rows="4" placeholder="Contoh: Saya merasa sedih karena nilai saya turun..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="generateFeelingsExpressionBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Ungkapkan Perasaan ✨
+                            </button>
+                        </div>
+                        <div id="feelingsExpressionOutput" class="p-4 bg-stone-100 rounded-lg border border-stone-200 min-h-[100px] text-stone-700 overflow-auto">
+                            <p class="text-stone-500">Saran pengungkapan perasaan akan muncul di sini.</p>
+                        </div>
+                        <div id="feelingsExpressionLoading" class="hidden text-center text-teal-600 mt-2">Menganalisis cara mengungkapkan perasaan...</div>
+                    </div>
+                </section>
+
+                <section id="content-5" class="content-section">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Jurnal Pribadi Anda</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">Ini adalah ruang pribadimu untuk menuliskan cerita, observasi, atau refleksi. Catatan ini hanya bisa diakses olehmu.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mb-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">Tulis Catatan Baru</h3>
+                        <div class="flex flex-col gap-4 mb-4">
+                            <textarea id="jurnalNoteInput" rows="6" placeholder="Tulis ceritamu di sini..." class="p-3 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                            <button id="saveJurnalNoteBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition duration-300">
+                                Simpan Catatan
+                            </button>
+                        </div>
+                        <div id="jurnalNoteStatus" class="text-center text-sm text-stone-600 mt-2"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">Daftar Catatan Pribadi Anda</h3>
+                        <div id="jurnalNotesList" class="space-y-4">
+                            <p class="text-stone-500 text-center" id="noJurnalNotesMessage">Belum ada catatan pribadi. Mulai tulis yang pertama!</p>
+                            <!-- Notes will be loaded here -->
+                        </div>
+                        <div id="jurnalNotesLoading" class="hidden text-center text-teal-600 mt-2">Memuat catatan...</div>
+                    </div>
+                </section>
+
+                <section id="content-6" class="content-section">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-teal-700">Catatan Tak Bertuan</h2>
+                        <p class="mt-2 max-w-3xl mx-auto text-stone-600">
+                            Ini adalah tempat siswa bisa berbagi cerita secara anonim. Silakan isi formulir di bawah ini untuk menuliskan ceritamu. Ceritamu akan anonim, tapi konselormu bisa membacanya untuk membantumu.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 mb-8">
+                        <h3 class="font-bold text-lg text-teal-600 mb-4">Kirim Cerita Anonimmu di Sini</h3>
+                        <iframe src="https://forms.gle/QzttS1upvQ5eBxNdA" 
+                                width="100%" 
+                                height="600" 
+                                frameborder="0" 
+                                marginheight="0" 
+                                marginwidth="0"
+                                class="rounded-lg">Memuat…</iframe>
+                        <p class="text-center text-sm text-stone-500 mt-4">Ceritamu akan langsung terkirim ke konselor.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+        let app;
+        let db;
+        let auth;
+        let currentUserId; // This will be the UID of the currently authenticated user
+
+        const COUNSELOR_EMAIL = "konselor@example.com"; // Ganti dengan email konselor yang sebenarnya jika ada
+
+        // Function to show/hide content sections
+        function showSection(targetId) {
+            const contentSections = document.querySelectorAll('.content-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            contentSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            document.getElementById(targetId).classList.add('active');
+            // Find the corresponding nav link by its id (e.g., nav-1 for content-1)
+            const navId = 'nav-' + targetId.split('-')[1];
+            const correspondingNavLink = document.getElementById(navId);
+            if (correspondingNavLink) {
+                correspondingNavLink.classList.add('active');
+            }
+
+            // Specific logic for notes tabs
+            if (targetId === 'content-5' && currentUserId) { // Jurnal Pribadi
+                loadJurnalNotes();
+            }
+            // No specific load for content-6 (Catatan Tak Bertuan) as it's a Google Form embed
+        }
+
+        async function initializeFirebaseAndAuth() {
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.error("Firebase config is empty. Cannot initialize Firebase.");
+                // No auth-message element now, so log to console or provide alternative feedback
+                return;
+            }
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUserId = user.uid;
+                    document.getElementById('user-email').innerText = user.email || "Pengguna Anonim";
+                    document.getElementById('app-content').classList.remove('hidden');
+
+                    // Determine if the current user is the counselor based on email
+                    const isCounselor = user.email === COUNSELOR_EMAIL;
+
+                    // Show/hide specific tabs based on user type
+                    if (isCounselor) {
+                        document.getElementById('nav-jurnal-pribadi-li').classList.remove('hidden');
+                        document.getElementById('nav-catatan-tak-bertuan-li').classList.add('hidden'); // Counselor doesn't use this tab for their own notes
+                        // Show logout for counselor
+                        document.getElementById('logout-btn').classList.remove('hidden');
+                    } else { // Student (anonymous)
+                        document.getElementById('nav-jurnal-pribadi-li').classList.add('hidden');
+                        document.getElementById('nav-catatan-tak-bertuan-li').classList.remove('hidden');
+                        // Hide logout for anonymous students (they don't "log out" in the traditional sense)
+                        document.getElementById('logout-btn').classList.add('hidden');
+                    }
+                    showSection('content-1'); // Default to first content section after any login
+                } else {
+                    currentUserId = null;
+                    // Try to sign in anonymously if no user is logged in
+                    try {
+                        await signInAnonymously(auth);
+                        // onAuthStateChanged will be called again with the anonymous user
+                    } catch (error) {
+                        console.error("Failed to sign in anonymously:", error);
+                        // Display a critical error message if even anonymous sign-in fails
+                        document.body.innerHTML = '<div class="text-center text-red-500 text-xl mt-20">Terjadi kesalahan fatal saat memuat aplikasi. Silakan coba lagi nanti.</div>';
+                    }
+                }
+            });
+
+            // Initial attempt to sign in with custom token (for counselor)
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                try {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                    console.log("Signed in with custom token (counselor)");
+                } catch (error) {
+                    console.error("Firebase Auth custom token error:", error);
+                    // If custom token fails, onAuthStateChanged will handle anonymous sign-in
+                }
+            } else {
+                // If no custom token is provided (likely a student's access),
+                // onAuthStateChanged will handle anonymous sign-in.
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            await initializeFirebaseAndAuth();
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            // contentSections and showSection are now defined globally/module scope
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = 'content-' + this.id.split('-')[1];
+                    showSection(targetId);
+                });
+            });
+
+            const careerPathCtx = document.getElementById('careerPathChart').getContext('2d');
+            new Chart(careerPathCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Universitas', 'Sekolah Vokasi', 'Kursus Singkat', 'Magang/Kerja'],
+                    datasets: [{
+                        label: 'Peluang Sukses',
+                        data: [80, 85, 75, 90],
+                        backgroundColor: [
+                            'rgba(15, 118, 110, 0.6)',
+                            'rgba(13, 148, 136, 0.6)',
+                            'rgba(45, 212, 191, 0.6)',
+                            'rgba(20, 184, 166, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(15, 118, 110, 1)',
+                            'rgba(13, 148, 136, 1)',
+                            'rgba(45, 212, 191, 1)',
+                            'rgba(20, 184, 166, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Peluang untuk sukses melalui jalur ini.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                             grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            const bullyingImpactCtx = document.getElementById('bullyingImpactChart').getContext('2d');
+            new Chart(bullyingImpactCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Kesehatan Mental', 'Prestasi Akademik', 'Hubungan Sosial', 'Kepercayaan Diri'],
+                    datasets: [{
+                        label: 'Dampak Perundungan',
+                        data: [40, 25, 20, 15],
+                        backgroundColor: [
+                            'rgba(252, 165, 165, 0.7)',
+                            'rgba(251, 113, 133, 0.7)',
+                            'rgba(244, 63, 94, 0.7)',
+                            'rgba(225, 29, 72, 0.7)'
+                        ],
+                        borderColor: [
+                            '#fca5a5',
+                            '#fb7185',
+                            '#f43f5e',
+                            '#e11d48'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '% terpengaruh';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const generateProfessionBtn = document.getElementById('generateProfessionBtn');
+            const interestInput = document.getElementById('interestInput');
+            const professionOutput = document.getElementById('professionOutput');
+            const professionLoading = document.getElementById('professionLoading');
+
+            const generateBullyingResponseBtn = document.getElementById('generateBullyingResponseBtn');
+            const bullyingScenarioInput = document.getElementById('bullyingScenarioInput');
+            const bullyingResponseOutput = document.getElementById('bullyingResponseOutput');
+            const bullyingLoading = document.getElementById('bullyingLoading');
+
+            const findStrengthBtn = document.getElementById('findStrengthBtn');
+            const challengeInput = document.getElementById('challengeInput');
+            const strengthOutput = document.getElementById('strengthOutput');
+            const strengthLoading = document.getElementById('strengthLoading');
+
+            const planTalentBtn = document.getElementById('planTalentBtn');
+            const talentInput = document.getElementById('talentInput');
+            const talentOutput = document.getElementById('talentOutput');
+            const talentLoading = document.getElementById('talentLoading');
+
+            // Jurnal Pribadi (Counselor's private notes)
+            const jurnalNoteInput = document.getElementById('jurnalNoteInput');
+            const saveJurnalNoteBtn = document.getElementById('saveJurnalNoteBtn');
+            const jurnalNoteStatus = document.getElementById('jurnalNoteStatus');
+            const jurnalNotesList = document.getElementById('jurnalNotesList');
+            const noJurnalNotesMessage = document.getElementById('noJurnalNotesMessage');
+            const jurnalNotesLoading = document.getElementById('jurnalNotesLoading');
+
+            // New: Education Path
+            const educationPathInput = document.getElementById('educationPathInput');
+            const generateEducationPathBtn = document.getElementById('generateEducationPathBtn');
+            const educationPathOutput = document.getElementById('educationPathOutput');
+            const educationPathLoading = document.getElementById('educationPathLoading');
+
+            // New: Express Feelings
+            const expressFeelingsInput = document.getElementById('expressFeelingsInput');
+            const generateFeelingsExpressionBtn = document.getElementById('generateFeelingsExpressionBtn');
+            const feelingsExpressionOutput = document.getElementById('feelingsExpressionOutput');
+            const feelingsExpressionLoading = document.getElementById('feelingsExpressionLoading');
+
+
+            async function callGeminiAPI(prompt, outputElement, loadingElement) {
+                outputElement.innerHTML = '';
+                loadingElement.classList.remove('hidden');
+
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                const payload = { contents: chatHistory };
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                let retries = 0;
+                const maxRetries = 5;
+                const baseDelay = 1000;
+
+                while (retries < maxRetries) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.status === 429) {
+                            const delay = baseDelay * Math.pow(2, retries) + Math.random() * 1000;
+                            retries++;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+
+                        const result = await response.json();
+                        if (result.candidates && result.candidates.length > 0 &&
+                            result.candidates[0].content && result.candidates[0].content.parts &&
+                            result.candidates[0].content.parts.length > 0) {
+                            const text = result.candidates[0].content.parts[0].text;
+                            outputElement.innerHTML = text.replace(/\n/g, '<br>');
+                        } else {
+                            outputElement.innerHTML = '<p class="text-red-500">Maaf, tidak dapat menghasilkan respons. Coba lagi.</p>';
+                        }
+                        break;
+                    } catch (error) {
+                        outputElement.innerHTML = `<p class="text-red-500">Terjadi kesalahan: ${error.message}. Coba lagi.</p>`;
+                        break;
+                    } finally {
+                        loadingElement.classList.add('hidden');
+                    }
+                }
+
+                if (retries === maxRetries) {
+                    outputElement.innerHTML = '<p class="text-red-500">Maaf, terlalu banyak percobaan. Silakan coba lagi nanti.</p>';
+                    loadingElement.classList.add('hidden');
+                }
+            }
+
+            generateProfessionBtn.addEventListener('click', function() {
+                const userInterest = interestInput.value.trim();
+                if (userInterest) {
+                    const prompt = `Sebagai seorang konselor yang membantu siswa SMP di Minangkabau yang merasa putus asa tentang masa depan dan hanya melihat opsi 'buruh kasar', berikan 5-7 ide profesi yang beragam dan realistis yang bisa mereka capai dengan minat ${userInterest}. Sertakan deskripsi singkat untuk setiap profesi dan mengapa itu bisa menjadi pilihan yang menarik, terutama jika mereka memiliki keterbatasan biaya. Fokus pada profesi yang mungkin belum mereka kenal atau anggap remeh.`;
+                    callGeminiAPI(prompt, professionOutput, professionLoading);
+                } else {
+                    professionOutput.innerHTML = '<p class="text-red-500">Mohon masukkan minat atau hobi Anda.</p>';
+                }
+            });
+
+            generateBullyingResponseBtn.addEventListener('click', function() {
+                const bullyingScenario = bullyingScenarioInput.value.trim();
+                if (bullyingScenario) {
+                    const prompt = `Saya adalah seorang siswa SMP yang mengalami situasi bullying. Saya ${bullyingScenario}. Bagaimana cara saya merespons situasi ini secara konstruktif dan aman? Berikan saran untuk korban, dan juga untuk teman yang melihat (bystander).`;
+                    callGeminiAPI(prompt, bullyingResponseOutput, bullyingLoading);
+                } else {
+                    bullyingResponseOutput.innerHTML = '<p class="text-red-500">Mohon ceritakan skenario perundungan.</p>';
+                }
+            });
+
+            findStrengthBtn.addEventListener('click', function() {
+                const userChallenge = challengeInput.value.trim();
+                if (userChallenge) {
+                    const prompt = `Saya adalah seorang siswa SMP yang menghadapi tantangan ini: "${userChallenge}". Sebagai konselor psikologi, bantu saya melihat sisi positif dari tantangan ini atau identifikasi kekuatan karakter (misalnya: kemandirian, ketangguhan, empati, kreativitas, dll.) yang mungkin saya kembangkan karena pengalaman ini. Berikan respons yang memotivasi dan membangun konsep diri positif.`;
+                    callGeminiAPI(prompt, strengthOutput, strengthLoading);
+                } else {
+                    strengthOutput.innerHTML = '<p class="text-red-500">Mohon ceritakan tantangan yang Anda alami.</p>';
+                }
+            });
+
+            planTalentBtn.addEventListener('click', function() {
+                const userTalent = talentInput.value.trim();
+                if (userTalent) {
+                    const prompt = `Saya adalah seorang siswa SMP dengan bakat atau minat ini: "${userTalent}". Sebagai konselor, berikan 3-5 langkah praktis yang bisa saya lakukan untuk mengembangkan bakat ini, termasuk saran tentang sumber daya yang mungkin bisa saya akses (misalnya: komunitas, kursus online gratis, buku, mentor, dll.). Berikan saran yang realistis dan memotivasi.`;
+                    callGeminiAPI(prompt, talentOutput, talentLoading);
+                } else {
+                    talentOutput.innerHTML = '<p class="text-red-500">Mohon masukkan bakat atau minat Anda.</p>';
+                }
+            });
+
+            generateEducationPathBtn.addEventListener('click', function() {
+                const userEducationInterest = educationPathInput.value.trim();
+                if (userEducationInterest) {
+                    const prompt = `Sebagai konselor pendidikan yang membantu siswa SMP di Minangkabau, berikan 3-5 jalur pendidikan yang realistis dan dapat diakses (misalnya, sekolah menengah kejuruan, SMA dengan beasiswa, kursus keterampilan, magang) untuk mencapai profesi atau mengembangkan minat seperti "${userEducationInterest}". Sertakan informasi tentang potensi biaya rendah atau beasiswa jika memungkinkan, serta mengapa jalur tersebut cocok untuk siswa dengan latar belakang yang mungkin memiliki keterbatasan finansial.`;
+                    callGeminiAPI(prompt, educationPathOutput, educationPathLoading);
+                } else {
+                    educationPathOutput.innerHTML = '<p class="text-red-500">Mohon masukkan minat atau profesi yang Anda inginkan.</p>';
+                }
+            });
+
+            generateFeelingsExpressionBtn.addEventListener('click', function() {
+                const userFeelingsScenario = expressFeelingsInput.value.trim();
+                if (userFeelingsScenario) {
+                    const prompt = `Sebagai konselor, berikan saran kepada siswa SMP tentang cara mengungkapkan perasaan mereka secara konstruktif dalam situasi berikut: "${userFeelingsScenario}". Fokus pada penggunaan "kalimat saya" (I-statements), komunikasi yang jelas, dan menjaga batasan yang sehat. Berikan contoh konkret bagaimana mereka bisa mengatakan perasaan mereka.`;
+                    callGeminiAPI(prompt, feelingsExpressionOutput, feelingsExpressionLoading);
+                } else {
+                    feelingsExpressionOutput.innerHTML = '<p class="text-red-500">Mohon ceritakan situasi dan perasaan Anda.</p>';
+                }
+            });
+
+            // Jurnal Pribadi Logic (Counselor's private notes)
+            let currentEditingJurnalNoteId = null;
+
+            async function saveJurnalNote() {
+                if (!currentUserId) {
+                    jurnalNoteStatus.innerText = "Anda belum terautentikasi. Tidak bisa menyimpan catatan.";
+                    return;
+                }
+                // Check if the current user is the counselor based on email
+                if (auth.currentUser && auth.currentUser.email !== COUNSELOR_EMAIL) {
+                    jurnalNoteStatus.innerText = "Anda tidak memiliki izin untuk menulis di jurnal pribadi konselor.";
+                    return;
+                }
+
+                const noteContent = jurnalNoteInput.value.trim();
+                if (!noteContent) {
+                    jurnalNoteStatus.innerText = "Catatan tidak boleh kosong.";
+                    return;
+                }
+
+                jurnalNoteStatus.innerText = "Menyimpan...";
+                try {
+                    const notesCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/jurnal_pribadi`);
+                    const timestamp = new Date();
+
+                    if (currentEditingJurnalNoteId) {
+                        const noteRef = doc(db, `artifacts/${appId}/users/${currentUserId}/jurnal_pribadi`, currentEditingJurnalNoteId);
+                        await updateDoc(noteRef, {
+                            content: noteContent,
+                            updatedAt: timestamp
+                        });
+                        jurnalNoteStatus.innerText = "Catatan berhasil diperbarui!";
+                        currentEditingJurnalNoteId = null;
+                        saveJurnalNoteBtn.innerText = "Simpan Catatan";
+                    } else {
+                        await addDoc(notesCollectionRef, {
+                            content: noteContent,
+                            createdAt: timestamp,
+                            updatedAt: timestamp
+                        });
+                        jurnalNoteStatus.innerText = "Catatan berhasil disimpan!";
+                    }
+                    jurnalNoteInput.value = '';
+                } catch (e) {
+                    console.error("Error saving jurnal note: ", e);
+                    jurnalNoteStatus.innerText = "Gagal menyimpan catatan. Coba lagi.";
+                }
+            }
+
+            function renderJurnalNotes(notes) {
+                jurnalNotesList.innerHTML = '';
+                if (notes.length === 0) {
+                    noJurnalNotesMessage.classList.remove('hidden');
+                } else {
+                    noJurnalNotesMessage.classList.add('hidden');
+                    notes.sort((a, b) => b.createdAt.toDate() - a.createdAt.toDate()); // Sort by creation date, newest first
+                    notes.forEach(note => {
+                        const noteElement = document.createElement('div');
+                        noteElement.className = 'bg-stone-50 p-4 rounded-lg border border-stone-200 shadow-sm';
+                        const date = note.updatedAt ? note.updatedAt.toDate().toLocaleString('id-ID') : note.createdAt.toDate().toLocaleString('id-ID');
+                        noteElement.innerHTML = `
+                            <p class="text-stone-700 whitespace-pre-wrap">${note.content}</p>
+                            <p class="text-sm text-stone-500 mt-2">Terakhir diperbarui: ${date}</p>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button data-id="${note.id}" data-content="${note.content}" class="edit-jurnal-note-btn bg-teal-500 text-white px-3 py-1 rounded-md text-sm hover:bg-teal-600 transition duration-300">Edit</button>
+                                <button data-id="${note.id}" class="delete-jurnal-note-btn bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600 transition duration-300">Hapus</button>
+                            </div>
+                        `;
+                        jurnalNotesList.appendChild(noteElement);
+                    });
+
+                    document.querySelectorAll('.edit-jurnal-note-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            currentEditingJurnalNoteId = this.dataset.id;
+                            jurnalNoteInput.value = this.dataset.content;
+                            saveJurnalNoteBtn.innerText = "Perbarui Catatan";
+                            jurnalNoteInput.focus();
+                        });
+                    });
+
+                    document.querySelectorAll('.delete-jurnal-note-btn').forEach(button => {
+                        button.addEventListener('click', async function() {
+                            if (confirm("Apakah Anda yakin ingin menghapus catatan ini?")) {
+                                await deleteJurnalNote(this.dataset.id);
+                            }
+                        });
+                    });
+                }
+            }
+
+            async function deleteJurnalNote(noteId) {
+                if (!currentUserId || (auth.currentUser && auth.currentUser.email !== COUNSELOR_EMAIL)) return;
+                try {
+                    await deleteDoc(doc(db, `artifacts/${appId}/users/${currentUserId}/jurnal_pribadi`, noteId));
+                    jurnalNoteStatus.innerText = "Catatan berhasil dihapus!";
+                } catch (e) {
+                    console.error("Error deleting jurnal note: ", e);
+                    jurnalNoteStatus.innerText = "Gagal menghapus catatan.";
+                }
+            }
+
+            function loadJurnalNotes() {
+                // Only load if current user is the counselor
+                if (!currentUserId || (auth.currentUser && auth.currentUser.email !== COUNSELOR_EMAIL)) {
+                    jurnalNotesLoading.innerText = "Tidak dapat memuat catatan: Anda bukan konselor.";
+                    jurnalNotesList.innerHTML = '<p class="text-red-500 text-center">Anda tidak memiliki izin untuk melihat jurnal ini.</p>';
+                    return;
+                }
+                jurnalNotesLoading.classList.remove('hidden');
+                noJurnalNotesMessage.classList.add('hidden');
+
+                const notesCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/jurnal_pribadi`);
+                onSnapshot(notesCollectionRef, (snapshot) => {
+                    const notes = [];
+                    snapshot.forEach(doc => {
+                        notes.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderJurnalNotes(notes);
+                    jurnalNotesLoading.classList.add('hidden');
+                }, (error) => {
+                    console.error("Error loading jurnal notes: ", error);
+                    jurnalNotesLoading.innerText = "Gagal memuat catatan.";
+                });
+            }
+
+            saveJurnalNoteBtn.addEventListener('click', saveJurnalNote);
+        });
+    </script>
+</body>
+</html>
